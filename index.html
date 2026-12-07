@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Компьютерные модели</title>
+<style>
+:root{--bg:#f2f3f5;--card:#fff;--tx:#1b1b1f;--mu:#80848f;--bd:#e7e9ee;--chip:#f4f5f8;--btn:#16171a;--btx:#fff;--b:#5b7cff;--i:#e5484d;--g:#2fb36d;--tree:#2fb36d;--fire:#ff7a1a;--ash:#6b6f78;--soil:#e4dccb;--y:#f2a900;--w:#2aa7c9;--gs:#8a8f9c;--bt:#9b6bff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111317;--card:#1c1f26;--tx:#eceef3;--mu:#98a0b0;--bd:#2c313c;--chip:#262a33;--btn:#f2f3f5;--btx:#16171a;--b:#7d97ff;--i:#f06a6e;--g:#46c486;--tree:#46c486;--fire:#ff9440;--ash:#8a8f9c;--soil:#3a3730;--y:#ffc233;--w:#4cc3e3;--gs:#9aa1b0;--bt:#b394ff}}
+:root[data-theme="dark"]{--bg:#111317;--card:#1c1f26;--tx:#eceef3;--mu:#98a0b0;--bd:#2c313c;--chip:#262a33;--btn:#f2f3f5;--btx:#16171a;--b:#7d97ff;--i:#f06a6e;--g:#46c486;--tree:#46c486;--fire:#ff9440;--ash:#8a8f9c;--soil:#3a3730;--y:#ffc233;--w:#4cc3e3;--gs:#9aa1b0;--bt:#b394ff}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.top{position:sticky;top:0;z-index:10;background:var(--card);border-bottom:1px solid var(--bd)}
+.top>div{max-width:720px;margin:0 auto;padding:0 16px}
+.brand{display:flex;align-items:center;gap:10px;padding-top:8px;padding-bottom:6px}
+.mk{width:34px;height:34px;padding:7px;background:#16171a;color:#fff;border-radius:11px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.brand b{font-size:17px;letter-spacing:-.02em}
+.brand small{display:block;color:var(--mu);font-size:12px;line-height:1.1}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding-bottom:8px}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;background:transparent;color:var(--mu);padding:7px 4px;font-size:13px;border-radius:12px}
+.tabs button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabs button:hover{background:var(--chip)}
+.tabs button[aria-selected="true"]{background:var(--btn);color:var(--btx)}
+.app{max-width:720px;margin:0 auto;padding:14px 16px 40px}
+.app[hidden]{display:none}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:12px}
+h2{font-size:16px;letter-spacing:-.01em;margin:0 0 10px}
+p{margin:0 0 8px}
+.mu{color:var(--mu)}
+canvas{display:block;width:100%;height:auto;border-radius:11px;background:var(--chip)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{background:var(--chip);border-radius:11px;padding:6px 11px;font-size:13px;color:var(--mu)}
+.chip i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.chip b{color:var(--tx);font-weight:600}
+.sh{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}.sh label{font-weight:600}.sh b{margin-left:auto}.pr{background:var(--chip);color:var(--mu);border-radius:8px;padding:1px 8px;font-size:12px}.sl input{width:100%}
+.bar{height:10px;border-radius:6px;background:var(--chip);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;width:0;background:var(--g);transition:width .15s}.bar.over i{background:var(--i)}
+.goal{background:var(--chip);border-radius:11px;padding:10px 12px;margin-bottom:4px}
+.ok{color:var(--g);font-weight:600}.no{color:var(--i);font-weight:600}
+.wr{overflow-x:auto}.go{margin-top:14px}.now{font-size:13px;color:var(--mu);margin-top:10px}
+.meters{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.m{background:var(--chip);border-radius:11px;padding:8px 10px}
+.m small{color:var(--mu);font-size:12px;display:block}
+.m b{font-size:18px;letter-spacing:-.02em}
+input[type=range]{accent-color:var(--btn)}
+button{border:0;border-radius:11px;background:var(--btn);color:var(--btx);font:inherit;font-weight:600;padding:10px 18px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+th,td{text-align:left;padding:7px 4px;border-bottom:1px solid var(--bd)}
+th{color:var(--mu);font-weight:600}
+</style></head><body>
+<header class="top"><div class="brand"><svg class="mk" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>
+<div><b>Компьютерные модели</b><small>Три эксперимента про большие данные</small></div></div>
+<div><nav class="tabs" role="tablist" aria-label="Выбор модели"><button type="button" role="tab" id="tab_epi" data-app="epi" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2"/><circle cx="12" cy="17" r="3"/></svg><span>Эпидемия</span></button><button type="button" role="tab" id="tab_fire" data-app="fire" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/></svg><span>Лесной пожар</span></button><button type="button" role="tab" id="tab_pow" data-app="pow" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span>Энергосистема</span></button></nav></div></header>
+<div class="app" id="app_epi" role="tabpanel" aria-labelledby="tab_epi" hidden>
+<section class="card">
+<h2>Эксперимент</h2>
+<canvas id="epi_sim" width="560" height="320" aria-label="Модель: движущиеся люди"></canvas>
+<div class="chips"><span class="chip"><i style="background:var(--b)"></i>здоровые</span><span class="chip"><i style="background:var(--i)"></i>больные</span><span class="chip"><i style="background:var(--g)"></i>иммунные (привитые и переболевшие)</span></div>
+<canvas id="epi_chart" width="560" height="140" style="margin-top:12px" aria-label="График числа людей по дням"></canvas>
+<div id="epi_now" class="now"></div>
+</section>
+<section class="card">
+<h2>Ваша задача</h2>
+<div class="goal">Подберите меры так, чтобы в самый тяжёлый день болело <b>не больше 15%</b> людей, а цена мер не превысила <b>40 баллов</b>. Чем дешевле набор мер, тем больше звёзд.</div>
+<div class="chips"><span class="chip">людей: <b>200</b></span><span class="chip">заразность: <b>50%</b></span><span class="chip">болезнь: <b>10 дней</b></span></div>
+<div class="sl"><div class="sh"><label for="epi_iso">Сидят дома</label><span class="pr">дорого: закрыты школы и работа</span><b id="epi_isov"></b></div><input id="epi_iso" type="range" min="0" max="90" step="10" value="0"></div>
+<div class="sl"><div class="sh"><label for="epi_mask">Носят маски</label><span class="pr">дёшево</span><b id="epi_maskv"></b></div><input id="epi_mask" type="range" min="0" max="100" step="10" value="0"></div>
+<div class="sl"><div class="sh"><label for="epi_vac">Сделали прививку</label><span class="pr">дорого</span><b id="epi_vacv"></b></div><input id="epi_vac" type="range" min="0" max="80" step="10" value="0"></div>
+<div class="sl"><div class="sh"><label for="epi_dist">Держат дистанцию</label><span class="pr">средне</span><b id="epi_distv"></b></div><input id="epi_dist" type="range" min="0" max="100" step="10" value="0"></div>
+<div class="sh"><label>Цена мер</label><b id="epi_costv"></b></div><div class="bar" id="epi_bar"><i id="epi_cb"></i></div>
+<button id="epi_go" class="go">Запустить</button>
+</section>
+<section class="card">
+<h2>Интерпретация результатов</h2>
+<p id="epi_out" class="mu">Запустите эксперимент: здесь появится вывод.</p>
+<div class="wr"><table id="epi_log"><thead><tr><th>№</th><th>Меры</th><th>Пик</th><th>Цена</th><th>Итог</th></tr></thead><tbody></tbody></table></div>
+</section>
+<section class="card">
+<h2>Причём тут большие данные</h2>
+<p>Большие данные — огромные массивы информации, которые нельзя обработать вручную. Источники: больницы, мобильные операторы, соцсети, датчики и камеры. Их применяют в медицине, транспорте, прогнозе погоды и торговле.</p>
+<p class="mu" style="margin:0">В нашей модели эффект мер задан заранее. В настоящих моделях их подбирают по миллионам реальных записей и проверяют, совпадает ли прогноз с жизнью.</p>
+</section>
+</div>
+<div class="app" id="app_fire" role="tabpanel" aria-labelledby="tab_fire" hidden>
+<section class="card">
+<h2>Эксперимент: лес в жаркий день</h2>
+<canvas id="fire_sim" width="560" height="336" aria-label="Карта леса: деревья, огонь, пепел"></canvas>
+<div class="chips">
+<span class="chip"><i style="background:var(--tree)"></i>лес</span>
+<span class="chip"><i style="background:var(--fire)"></i>огонь</span>
+<span class="chip"><i style="background:var(--ash)"></i>выгорело/потушено</span>
+<span class="chip"><i style="background:var(--soil)"></i>просека / поляна</span>
+</div>
+<canvas id="fire_chart" width="560" height="120" style="margin-top:12px" aria-label="График: сколько леса горит и сгорело"></canvas>
+<div class="chips"><span class="chip"><i style="background:var(--fire)"></i>горит сейчас</span><span class="chip"><i style="background:var(--ash)"></i>загоралось всего</span></div>
+<div id="fire_now" class="now"></div>
+</section>
+<section class="card">
+<h2>Ваша задача</h2>
+<div class="goal">Сохраните лес: за весь пожар должно загореться <b>не больше 25%</b> деревьев, а цена мер не должна превысить <b>40 баллов</b>. Чем дешевле набор мер, тем больше звёзд.</div>
+<div class="chips"><span class="chip">лес: <b>78% плотности</b></span><span class="chip">очагов: <b>3</b></span><span class="chip">ветер: <b>случайный</b></span></div>
+<div class="sl"><div class="sh"><label for="fire_brk">Противопожарные просеки</label><span class="pr">дорого: вырубка полос</span><b id="fire_brkv"></b></div><input id="fire_brk" type="range" min="0" max="80" step="20" value="0"></div>
+<div class="sl"><div class="sh"><label for="fire_fire">Пожарные бригады</label><span class="pr">дорого: тушат до 5 клеток за шаг, только когда очаг замечен</span><b id="fire_firev"></b></div><input id="fire_fire" type="range" min="0" max="100" step="20" value="0"></div>
+<div class="sl"><div class="sh"><label for="fire_det">Датчики и дроны</label><span class="pr">средне: бригады выезжают раньше</span><b id="fire_detv"></b></div><input id="fire_det" type="range" min="0" max="100" step="20" value="0"></div>
+<div class="sl"><div class="sh"><label for="fire_wet">Увлажнение леса</label><span class="pr">дёшево: огонь заражает соседей реже</span><b id="fire_wetv"></b></div><input id="fire_wet" type="range" min="0" max="100" step="20" value="0"></div>
+<div class="sh"><label>Цена мер</label><b id="fire_costv"></b></div><div class="bar" id="fire_bar"><i id="fire_cb"></i></div>
+<button id="fire_go" class="go">Запустить</button>
+</section>
+<section class="card">
+<h2>Интерпретация результатов</h2>
+<p id="fire_out" class="mu">Запустите эксперимент: здесь появится вывод.</p>
+<div class="wr"><table id="fire_log"><thead><tr><th>№</th><th>Меры</th><th>Загорелось</th><th>Цена</th><th>Итог</th></tr></thead><tbody></tbody></table></div>
+</section>
+<section class="card">
+<h2>Причём тут большие данные</h2>
+<p>Спутники, камеры на вышках, метеостанции и датчики дыма непрерывно присылают данные о температуре, влажности и ветре. Вручную их не обработать, поэтому по ним строят прогноз риска и подсказывают, где нужны дозоры.</p>
+<p class="mu" style="margin:0">В нашей модели действие мер задано заранее. В настоящих моделях его подбирают по данным тысяч реальных пожаров и проверяют: совпал ли прогноз с тем, как лес горел на самом деле.</p>
+</section>
+</div>
+<div class="app" id="app_pow" role="tabpanel" aria-labelledby="tab_pow" hidden>
+<section class="card">
+<h2>Эксперимент: город на трое суток</h2>
+<canvas id="pow_city" width="560" height="170" aria-label="Город, солнце, ветер и батарея"></canvas>
+<canvas id="pow_chart" width="560" height="200" style="margin-top:12px" aria-label="График спроса и выработки электричества по часам"></canvas>
+<div class="chips">
+<span class="chip"><i style="background:var(--y)"></i>солнце</span>
+<span class="chip"><i style="background:var(--w)"></i>ветер</span>
+<span class="chip"><i style="background:var(--bt)"></i>батарея</span>
+<span class="chip"><i style="background:var(--gs)"></i>газ</span>
+<span class="chip"><i style="background:var(--i)"></i>нехватка (блэкаут)</span>
+<span class="chip"><i style="background:var(--tx)"></i>спрос города</span>
+</div>
+<div class="meters">
+<div class="m"><small>Время</small><b id="pow_mt">—</b></div>
+<div class="m"><small>Заряд батареи</small><b id="pow_mb">—</b></div>
+<div class="m"><small>Газ в выработке</small><b id="pow_mg">—</b></div>
+</div>
+<div id="pow_now" class="now"></div>
+</section>
+<section class="card">
+<h2>Ваша задача</h2>
+<div class="goal">Сделайте так, чтобы свет не гас: блэкаут <b>не больше 2%</b> всей энергии, газ даёт <b>не больше 35%</b> (экология), а цена <b>не выше 40 баллов</b>. Чем дешевле набор, тем больше звёзд.</div>
+<div class="chips"><span class="chip">срок: <b>72 часа</b></span><span class="chip">вечерний пик: <b>вечером все дома</b></span><span class="chip">погода: <b>случайная</b></span></div>
+<div class="sl"><div class="sh"><label for="pow_sol">Солнечные панели</label><span class="pr">днём щедро, ночью ноль</span><b id="pow_solv"></b></div><input id="pow_sol" type="range" min="0" max="100" step="10" value="0"></div>
+<div class="sl"><div class="sh"><label for="pow_win">Ветряки</label><span class="pr">капризные, но работают ночью</span><b id="pow_winv"></b></div><input id="pow_win" type="range" min="0" max="100" step="10" value="0"></div>
+<div class="sl"><div class="sh"><label for="pow_gas">Газовая станция</label><span class="pr">дёшево, но грязно</span><b id="pow_gasv"></b></div><input id="pow_gas" type="range" min="0" max="100" step="10" value="50"></div>
+<div class="sl"><div class="sh"><label for="pow_bat">Батареи-накопители</label><span class="pr">дорого: копят излишки</span><b id="pow_batv"></b></div><input id="pow_bat" type="range" min="0" max="60" step="10" value="0"></div>
+<div class="sl"><div class="sh"><label for="pow_sav">Энергосбережение</label><span class="pr">средне: LED, умные счётчики</span><b id="pow_savv"></b></div><input id="pow_sav" type="range" min="0" max="50" step="10" value="0"></div>
+<div class="sh"><label>Цена мер</label><b id="pow_costv"></b></div><div class="bar" id="pow_bar"><i id="pow_cb"></i></div>
+<button id="pow_go" class="go">Запустить</button>
+</section>
+<section class="card">
+<h2>Интерпретация результатов</h2>
+<p id="pow_out" class="mu">Запустите эксперимент: здесь появится вывод.</p>
+<div class="wr"><table id="pow_log"><thead><tr><th>№</th><th>Набор</th><th>Блэкаут</th><th>Газ</th><th>Цена</th><th>Итог</th></tr></thead><tbody></tbody></table></div>
+</section>
+<section class="card">
+<h2>Причём тут большие данные</h2>
+<p>Умные счётчики, датчики на подстанциях, метеостанции и спутники каждую секунду присылают огромные потоки данных. Вручную их не обработать, поэтому энергетики используют компьютерные модели.</p>
+<p class="mu" style="margin:0">В нашей модели выработку и спрос задали заранее. В реальных системах прогноз ветра, солнца и вечернего пика строят по миллионам измерений и сверяют с тем, что случилось на самом деле. От точности прогноза зависит, сколько газа держать «про запас».</p>
+</section>
+</div>
+<script>
+(function(){
+
+const $=id=>document.getElementById('epi_'+id);
+const cv=$('sim'),cx=cv.getContext('2d'),ch=$('chart'),cc=ch.getContext('2d');
+const W=cv.width,H=cv.height,DF=12,N=200,SP=50,D=10,GOAL=15,BUD=40;
+const K=[['iso',.5],['mask',.2],['vac',.6],['dist',.3]];
+let P,dots,hist,frame,run=false,runs=0,tot=0,r2=196,pr=.125;
+const vals=()=>Object.fromEntries(K.map(([k])=>[k,+$(k).value]));
+const costOf=v=>Math.round(K.reduce((a,[k,c])=>a+v[k]*c,0));
+function upd(){const v=vals();K.forEach(([k])=>$(k+'v').textContent=v[k]+'%');const c=costOf(v);$('costv').textContent=c+' из '+BUD;$('cb').style.width=Math.min(100,c/BUD*100)+'%';$('bar').className='bar'+(c>BUD?' over':'')}
+K.forEach(([k])=>$(k).oninput=upd);
+const cnt=()=>{const a=[0,0,0];for(const o of dots)a[o.st]++;return a};
+function ang(o,still){const a=Math.random()*6.28;o.vx=still?0:Math.cos(a)*1.3;o.vy=still?0:Math.sin(a)*1.3}
+function reset(){
+  P=vals();P.cost=costOf(P);dots=[];hist=[];frame=0;tot=3;pr=SP/100*.25*(1-.4*P.mask/100);r2=Math.pow(14*(1-.35*P.dist/100),2);
+  for(let k=0;k<N;k++){const o={x:Math.random()*W,y:Math.random()*H,st:0,t:0};ang(o,k>2&&Math.random()<P.iso/100);dots.push(o)}
+  for(let k=0;k<3;k++)dots[k].st=1;
+  for(let k=3;k<N;k++)if(Math.random()<P.vac/100)dots[k].st=2;
+  run=true;$('out').textContent='Эпидемия идёт…';$('out').className='mu';
+  hist.push(cnt());draw();
+}
+function step(){
+  for(const o of dots){
+    o.x+=o.vx;o.y+=o.vy;
+    if(o.x<4||o.x>W-4)o.vx*=-1;
+    if(o.y<4||o.y>H-4)o.vy*=-1;
+    if((o.vx||o.vy)&&Math.random()<.03)ang(o,false);
+  }
+    for(const a of dots)if(a.st==1){
+    for(const b of dots)if(b.st==0){
+      const dx=a.x-b.x,dy=a.y-b.y;
+      if(dx*dx+dy*dy<r2&&Math.random()<pr){b.st=1;b.t=0;tot++}
+    }
+    if(++a.t>=D*DF)a.st=2;
+  }
+  frame++;
+  if(frame%DF==0)hist.push(cnt());
+}
+function draw(){
+  const cs=getComputedStyle(document.documentElement),col=['--b','--i','--g'].map(k=>cs.getPropertyValue(k));
+  cx.clearRect(0,0,W,H);
+  for(const o of dots){cx.fillStyle=col[o.st];cx.beginPath();cx.arc(o.x,o.y,o.st==1?4.2:3.2,0,6.28);cx.fill()}
+  cc.clearRect(0,0,W,ch.height);
+  const h=ch.height-18,len=Math.max(hist.length-1,40);
+  cc.strokeStyle=cs.getPropertyValue('--bd');cc.fillStyle=cs.getPropertyValue('--mu');cc.font='12px system-ui,sans-serif';
+  cc.beginPath();cc.moveTo(0,h+.5);cc.lineTo(W,h+.5);cc.stroke();
+  cc.fillText('дни: '+len,W-70,h+14);
+  for(let s=0;s<3;s++){
+    cc.strokeStyle=col[s];cc.lineWidth=2.5;cc.beginPath();
+    hist.forEach((c,i)=>{const x=i/len*W,y=h-c[s]/N*(h-6);i?cc.lineTo(x,y):cc.moveTo(x,y)});
+    cc.stroke();
+  }
+  const c=cnt();
+  $('now').textContent='День '+Math.floor(frame/DF)+': здоровых '+c[0]+', больных '+c[1]+', переболело '+c[2];
+}
+function finish(){
+  run=false;
+  let pk=0,pd=0;hist.forEach((c,i)=>{if(c[1]>pk){pk=c[1];pd=i}});
+  const pp=Math.round(pk/N*100),all=Math.round(tot/N*100),cost=P.cost,sick=pp>GOAL,dear=cost>BUD;
+  const st=!sick&&!dear?(cost<=25?3:cost<=33?2:1):0,star='★'.repeat(st)+'☆'.repeat(3-st);
+  let t='Пик: одновременно болели '+pp+'% людей (день '+pd+'), заразились '+all+'%. Цена мер: '+cost+' из '+BUD+'. ';
+  if(st)t+=st<3?'Можно дешевле: попробуйте убрать самую дорогую меру.':'Очень экономный набор мер!';
+  else if(sick&&!dear)t+='Больных слишком много (нужно не больше '+GOAL+'%), а бюджет ещё не исчерпан. Усильте самые эффективные меры.';
+  else if(!sick)t+='Больных мало, но меры слишком дорогие: город не потянет. Какую меру можно ослабить?';
+  else t+='И больных много, и меры дорогие. Сравните, какая мера даёт больше эффекта на каждый балл.';
+  if(!dear&&!st&&pp-GOAL<=3)t+=' Модель случайная: если было близко, запустите ещё раз.';
+  $('out').innerHTML='<span class="'+(st?'ok':'no')+'">'+(st?'✓ Получилось! '+star:'✗ Не получилось')+'</span> ';
+  $('out').appendChild(document.createTextNode(t));$('out').className='';
+  const r=$('log').tBodies[0].insertRow(0);
+  [++runs,'дома '+P.iso+', маски '+P.mask+', прививки '+P.vac+', дист. '+P.dist,pp+'%',cost,st?star:'✗'].forEach(x=>r.insertCell().textContent=x);
+  if($('log').tBodies[0].rows.length>6)$('log').tBodies[0].deleteRow(6);
+}
+function loop(){if(window.__act!=='epi'){requestAnimationFrame(loop);return}
+  if(run){step();draw();if(cnt()[1]==0)finish()}
+  requestAnimationFrame(loop);
+}
+$('go').onclick=reset;
+upd();reset();loop();
+
+})();
+(function(){
+
+const $=id=>document.getElementById('fire_'+id);
+const cv=$('sim'),cx=cv.getContext('2d'),ch=$('chart'),cc=ch.getContext('2d');
+const C=40,R=24,S=14,GOAL=25,BUD=40,SPD=2;
+const K=[['brk',.5],['fire',.3],['det',.2],['wet',.12]];
+let P,g,trees,burning,steps,wx,wy,hist,run=false,runs=0,tk=0,burntTotal;
+const vals=()=>Object.fromEntries(K.map(([k])=>[k,+$(k).value]));
+const costOf=v=>Math.round(K.reduce((a,[k,c])=>a+v[k]*c,0));
+function upd(){const v=vals();K.forEach(([k])=>$(k+'v').textContent=v[k]+'%');const c=costOf(v);$('costv').textContent=c+' из '+BUD;$('cb').style.width=Math.min(100,c/BUD*100)+'%';$('bar').className='bar'+(c>BUD?' over':'')}
+K.forEach(([k])=>$(k).oninput=upd);
+function reset(){
+  P=vals();P.cost=costOf(P);g=[];trees=0;hist=[];steps=0;burntTotal=3;
+  const nb=Math.round(P.brk/100*5);
+  for(let y=0;y<R;y++){g.push([]);for(let x=0;x<C;x++){
+    let t=Math.random()<.78?1:0;
+    for(let k=1;k<=nb;k++)if(x==Math.round(k*C/(nb+1))||y==Math.round(k*R/(nb+1)))t=0;
+    g[y].push(t);if(t)trees++}}
+  burning=[];
+  for(let k=0;k<3;k++){let x,y;do{x=Math.floor(Math.random()*C);y=Math.floor(Math.random()*R)}while(g[y][x]!=1);g[y][x]=2;burning.push([x,y])}
+  wx=[1,-1,0,0][Math.floor(Math.random()*4)];wy=wx?0:[1,-1][Math.floor(Math.random()*2)];
+  run=true;$('out').textContent='Лес горит…';$('out').className='mu';
+  hist.push([burning.length,0]);draw();
+}
+function step(){
+  const delay=4+(1-P.det/100)*14,p0=.30*(1-.4*P.wet/100),K=P.fire/100*5;let nxt=[];
+  steps++;
+  for(const[x,y]of burning){
+    for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){
+      const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=C||ny>=R||g[ny][nx]!=1)continue;
+      const p=p0*(dx==wx&&dy==wy?1.8:(dx==-wx&&dy==-wy)?.5:1);
+      if(Math.random()<p){g[ny][nx]=2;nxt.push([nx,ny]);burntTotal++}
+    }
+    if(Math.random()<.05){
+      const nx=x+(wx?wx*3:0)+Math.floor(Math.random()*3)-1,ny=y+(wy?wy*3:0)+Math.floor(Math.random()*3)-1;
+      if(nx>=0&&ny>=0&&nx<C&&ny<R&&g[ny][nx]==1){g[ny][nx]=2;nxt.push([nx,ny]);burntTotal++}
+    }
+    if(Math.random()<.08)g[y][x]=3;else nxt.push([x,y]);
+  }
+  burning=nxt.filter((v,i,a)=>g[v[1]][v[0]]==2&&a.findIndex(w=>w[0]==v[0]&&w[1]==v[1])==i);
+  if(steps>delay){let q=K;while(q-->0&&burning.length){const j=Math.floor(Math.random()*burning.length);const[x,y]=burning[j];g[y][x]=3;burning.splice(j,1)}}
+  hist.push([burning.length,burntTotal]);
+}
+function draw(){
+  const cs=getComputedStyle(document.documentElement),c=k=>cs.getPropertyValue(k);
+  const col=[c('--soil'),c('--tree'),c('--fire'),c('--ash')];
+  cx.clearRect(0,0,cv.width,cv.height);
+  for(let y=0;y<R;y++)for(let x=0;x<C;x++){cx.fillStyle=col[g[y][x]];cx.fillRect(x*S,y*S,S-1,S-1)}
+  // wind arrow
+  cx.strokeStyle=c('--tx');cx.fillStyle=c('--tx');cx.lineWidth=2;
+  const ax=cv.width-34,ay=30;cx.beginPath();cx.moveTo(ax-wx*14,ay-wy*14);cx.lineTo(ax+wx*14,ay+wy*14);cx.stroke();
+  cx.beginPath();cx.moveTo(ax+wx*14,ay+wy*14);cx.lineTo(ax+wx*6+wy*6,ay+wy*6+wx*6);cx.lineTo(ax+wx*6-wy*6,ay+wy*6-wx*6);cx.closePath();cx.fill();
+  cx.font='11px system-ui,sans-serif';cx.fillText('ветер',ax-14,ay+28);
+  cc.clearRect(0,0,ch.width,ch.height);
+  const h=ch.height-18,len=Math.max(hist.length-1,60);
+  cc.strokeStyle=c('--bd');cc.fillStyle=c('--mu');cc.font='12px system-ui,sans-serif';cc.lineWidth=1;
+  cc.beginPath();cc.moveTo(0,h+.5);cc.lineTo(ch.width,h+.5);cc.stroke();
+  cc.fillText('шагов: '+(hist.length-1),ch.width-85,h+14);
+  const lim=trees*.5;
+  [[0,c('--fire')],[1,c('--ash')]].forEach(([s,col])=>{
+    cc.strokeStyle=col;cc.lineWidth=2.5;cc.beginPath();
+    hist.forEach((v,i)=>{const x=i/len*ch.width,y=h-Math.min(1,v[s]/trees)*(h-6);i?cc.lineTo(x,y):cc.moveTo(x,y)});cc.stroke()});
+  const b=hist[hist.length-1];
+  $('now').textContent='Шаг '+(hist.length-1)+(hist.length-1>P.det*0+4+(1-P.det/100)*14&&P.fire>0?' (бригады работают)':'')+': горит '+b[0]+' клеток, загоралось всего '+Math.round(b[1]/trees*100)+'% леса';
+}
+function finish(){
+  run=false;
+  const pp=Math.round(burntTotal/trees*100),cost=P.cost,bad=pp>GOAL,dear=cost>BUD;
+  const st=!bad&&!dear?(cost<=34?3:cost<=37?2:1):0,star='★'.repeat(st)+'☆'.repeat(3-st);
+  let t='Загорелось '+pp+'% леса за '+steps+' шагов. Цена мер: '+cost+' из '+BUD+'. ';
+  if(st)t+=st<3?'Можно дешевле: попробуйте ослабить самую дорогую меру.':'Очень экономный набор мер!';
+  else if(bad&&!dear)t+='Слишком много леса загорелось (нужно не больше '+GOAL+'%). Бригады не справляются с большим пожаром: чем позже заметят огонь, тем больше очагов и тем больше клеток надо тушить сразу. Попробуйте сочетать меры.';
+  else if(!bad)t+='Лес спасён, но меры слишком дорогие. Какую можно ослабить?';
+  else t+='Лес горит, а меры дорогие. Сравните, какая мера даёт больше эффекта на каждый балл.';
+  if(!dear&&!st&&pp-GOAL<=8)t+=' Ветер и очаги случайны: если было близко, запустите ещё раз.';
+  $('out').innerHTML='<span class="'+(st?'ok':'no')+'">'+(st?'✓ Получилось! '+star:'✗ Не получилось')+'</span> ';
+  $('out').appendChild(document.createTextNode(t));$('out').className='';
+  const r=$('log').tBodies[0].insertRow(0);
+  [++runs,'просеки '+P.brk+', пожарные '+P.fire+', датчики '+P.det+', влага '+P.wet,pp+'%',cost,st?star:'✗'].forEach(x=>r.insertCell().textContent=x);
+  if($('log').tBodies[0].rows.length>6)$('log').tBodies[0].deleteRow(6);
+}
+function loop(){if(window.__act!=='fire'){requestAnimationFrame(loop);return}
+  if(run&&++tk%SPD==0){step();draw();if(!burning.length||steps>400)finish()}
+  requestAnimationFrame(loop);
+}
+$('go').onclick=reset;
+upd();reset();loop();
+
+})();
+(function(){
+
+const $=id=>document.getElementById('pow_'+id);
+const cv=$('city'),cx=cv.getContext('2d'),ch=$('chart'),cc=ch.getContext('2d');
+const W=cv.width,H=cv.height,CW=ch.width,CH=ch.height,HRS=72,GOAL_B=2,GOAL_G=35,BUD=40,FPH=6;
+const K=[['sol',.2],['win',.15],['gas',.1],['bat',.15],['sav',.1]];
+let P,hist,hr,sub,run=false,runs=0,cl,wf,cap,soc,pm,sumD,sumG,sumU,sumR;
+const vals=()=>Object.fromEntries(K.map(([k])=>[k,+$(k).value]));
+const costOf=v=>Math.round(K.reduce((a,[k,c])=>a+v[k]*c,0));
+function upd(){const v=vals();K.forEach(([k])=>$(k+'v').textContent=v[k]+'%');const c=costOf(v);$('costv').textContent=c+' из '+BUD;$('cb').style.width=Math.min(100,c/BUD*100)+'%';$('bar').className='bar'+(c>BUD?' over':'')}
+K.forEach(([k])=>$(k).oninput=upd);
+const dem=h=>{const x=h%24;return 55+22*Math.exp(-((x-8)**2)/6)+42*Math.exp(-((x-19)**2)/7)-10*Math.exp(-((x-3)**2)/8)};
+const rnd=()=>Math.random();
+function reset(){
+  P=vals();P.cost=costOf(P);hist=[];hr=0;sub=0;runs=runs;
+  cl=[0,1,2].map(()=>.45+rnd()*.55);wf=.2+rnd()*.7;
+  cap=P.bat/100*300;soc=cap/2;pm=cap/3;sumD=sumG=sumU=sumR=0;
+  run=true;$('out').textContent='Идут трое суток…';$('out').className='mu';
+  drawAll(null);
+}
+function hour(){
+  const t=hr,x=t%24;
+  wf=Math.min(1,Math.max(.1,wf+(rnd()-.5)*.25));
+  const d=dem(t)*(1-.4*P.sav/100);
+  const sun=x>6&&x<18?Math.sin(Math.PI*(x-6)/12):0;
+  const sol=P.sol/100*140*sun*cl[Math.floor(t/24)],win=P.win/100*80*wf;
+  const ren=sol+win,used=Math.min(ren,d),sur=ren-used;
+  const chg=Math.min(sur,pm,(cap-soc)/.9);soc+=chg*.9;
+  let df=d-used;const di=Math.min(df,pm,soc);soc-=di;df-=di;
+  const g=Math.min(df,P.gas/100*85);df-=g;
+  sumD+=d;sumG+=g;sumU+=df;sumR+=used+di;
+  const rec={d,sw:used,bt:di,g,u:df,sol,win,soc,cloud:cl[Math.floor(t/24)],wf,sun};
+  hist.push(rec);hr++;return rec;
+}
+function drawCity(r){
+  const cs=getComputedStyle(document.documentElement),c=k=>cs.getPropertyValue(k);
+  cx.clearRect(0,0,W,H);
+  const x=(hr)%24,night=x<6||x>=19;
+  cx.fillStyle=night?'rgba(40,50,90,.35)':'rgba(255,214,120,.18)';cx.fillRect(0,0,W,H);
+  // sun / moon
+  const ang=Math.PI*((x-6)/12);const sx=40+(W-80)*Math.min(1,Math.max(0,(x-6)/12));const sy=105-80*Math.sin(Math.max(0,Math.min(Math.PI,ang)));
+  if(!night){cx.fillStyle=c('--y');cx.beginPath();cx.arc(sx,sy,14,0,6.28);cx.fill();}
+  else{cx.fillStyle=c('--mu');cx.beginPath();cx.arc(W-50,30,9,0,6.28);cx.fill();}
+  // clouds
+  const cl_=r?r.cloud:1;cx.fillStyle=c('--mu');cx.globalAlpha=.45*(1-cl_)+.1;
+  for(let i=0;i<4;i++){const cxp=(i*150+hr*3)%(W+80)-40;cx.beginPath();cx.arc(cxp,28+i%2*14,16,0,6.28);cx.arc(cxp+16,30+i%2*14,12,0,6.28);cx.arc(cxp-14,32+i%2*14,11,0,6.28);cx.fill()}
+  cx.globalAlpha=1;
+  // ground
+  cx.fillStyle=c('--bd');cx.fillRect(0,H-28,W,28);
+  // wind turbines
+  const wn=Math.round(P.win/100*4);const rot=hr*FPH+sub;const wsp=r?r.wf:.4;
+  for(let i=0;i<wn;i++){const bx=40+i*34,by=H-28;cx.strokeStyle=c('--tx');cx.lineWidth=2;cx.beginPath();cx.moveTo(bx,by);cx.lineTo(bx,by-44);cx.stroke();
+    for(let k=0;k<3;k++){const a=rot*wsp*.35+k*2.094+i;cx.strokeStyle=c('--w');cx.lineWidth=2.5;cx.beginPath();cx.moveTo(bx,by-44);cx.lineTo(bx+Math.cos(a)*20,by-44+Math.sin(a)*20);cx.stroke()}}
+  // solar panels
+  const sn=Math.round(P.sol/100*5);
+  for(let i=0;i<sn;i++){const bx=190+i*30,by=H-28;cx.fillStyle=c('--b');cx.globalAlpha=.9;cx.beginPath();cx.moveTo(bx,by);cx.lineTo(bx+22,by);cx.lineTo(bx+18,by-14);cx.lineTo(bx-4,by-14);cx.closePath();cx.fill();cx.globalAlpha=1}
+  // gas plant
+  if(P.gas>0){const gx=360,gy=H-28,gh=18+P.gas/100*24;cx.fillStyle=c('--gs');cx.fillRect(gx,gy-gh,16,gh);cx.fillRect(gx+22,gy-gh+8,12,gh-8);
+    if(r&&r.g>1){cx.fillStyle=c('--gs');cx.globalAlpha=.5;for(let k=0;k<3;k++){cx.beginPath();cx.arc(gx+8+Math.sin(hr+k)*4,gy-gh-8-k*9,5+k*2,0,6.28);cx.fill()}cx.globalAlpha=1}}
+  // battery
+  if(P.bat>0){const bx=420,by=H-28-30,bw=26,bh=30;cx.strokeStyle=c('--bt');cx.lineWidth=2;cx.strokeRect(bx,by,bw,bh);const f=cap?soc/cap:0;cx.fillStyle=c('--bt');cx.fillRect(bx+2,by+bh-2-(bh-4)*f,bw-4,(bh-4)*f)}
+  // city buildings
+  const blk=r&&r.u>.5;
+  for(let i=0;i<5;i++){const bx=460+i*20,bh=30+((i*37)%5)*10,by=H-28-bh;cx.fillStyle=c('--tx');cx.globalAlpha=.75;cx.fillRect(bx,by,16,bh);cx.globalAlpha=1;
+    for(let j=0;j<bh/10-1;j++){const lit=!blk&&(night||rnd()>.3||true);cx.fillStyle=blk?c('--i'):c('--y');cx.globalAlpha=blk?.25:.85;cx.fillRect(bx+3,by+4+j*10,4,5);cx.fillRect(bx+9,by+4+j*10,4,5);cx.globalAlpha=1}}
+  if(blk){cx.fillStyle=c('--i');cx.font='bold 13px system-ui,sans-serif';cx.fillText('БЛЭКАУТ',W-82,20)}
+}
+function drawChart(){
+  const cs=getComputedStyle(document.documentElement),c=k=>cs.getPropertyValue(k);
+  cc.clearRect(0,0,CW,CH);
+  const h=CH-18,maxV=130,sx=CW/HRS,sy=v=>h-v/maxV*(h-6);
+  cc.strokeStyle=c('--bd');cc.fillStyle=c('--mu');cc.font='12px system-ui,sans-serif';cc.lineWidth=1;
+  cc.beginPath();cc.moveTo(0,h+.5);cc.lineTo(CW,h+.5);cc.stroke();
+  for(const d of [24,48]){cc.beginPath();cc.moveTo(d*sx,0);cc.lineTo(d*sx,h);cc.stroke()}
+  ['сутки 1','сутки 2','сутки 3'].forEach((s,i)=>cc.fillText(s,i*24*sx+6,h+14));
+  // stacked
+  const layers=[['sw',c('--y'),null],['bt',c('--bt'),null],['g',c('--gs'),null],['u',c('--i'),null]];
+  hist.forEach((r,i)=>{
+    let base=0;
+    const parts=[[Math.min(r.sw,r.sol),c('--y')],[Math.max(0,r.sw-r.sol),c('--w')],[r.bt,c('--bt')],[r.g,c('--gs')],[r.u,c('--i')]];
+    for(const[v,col]of parts){if(v<=0)continue;cc.fillStyle=col;cc.globalAlpha=.9;cc.fillRect(i*sx,sy(base+v),sx+.6,sy(base)-sy(base+v));base+=v}
+    cc.globalAlpha=1;
+  });
+  cc.strokeStyle=c('--tx');cc.lineWidth=2;cc.beginPath();
+  for(let i=0;i<HRS;i++){const x=(i+.5)*sx,y=sy(dem(i)*(1-.4*P.sav/100));i?cc.lineTo(x,y):cc.moveTo(x,y)}
+  cc.stroke();
+}
+function drawAll(r){
+  drawCity(r);drawChart();
+  const x=hr%24;
+  $('mt').textContent='сутки '+(Math.min(2,Math.floor(hr/24))+1)+', '+String(x).padStart(2,'0')+':00';
+  $('mb').textContent=cap?Math.round(soc/cap*100)+'%':'нет';
+  const last=hist.length?hist[hist.length-1]:null;
+  const tot=last?(last.sw+last.bt+last.g):0;
+  $('mg').textContent=last&&tot>0?Math.round(last.g/tot*100)+'%':'—';
+  $('now').textContent=last?'Спрос '+Math.round(last.d)+' МВт, нехватка '+Math.round(last.u)+' МВт':'';
+}
+function finish(){
+  run=false;
+  const bo=sumU/sumD*100,gp=sumG/Math.max(1,sumG+sumR)*100,cost=P.cost;
+  const bad=bo>GOAL_B,dirty=gp>GOAL_G,dear=cost>BUD;
+  const st=!bad&&!dirty&&!dear?(cost<=30?3:cost<=35?2:1):0,star='★'.repeat(st)+'☆'.repeat(3-st);
+  const pb=bo.toFixed(1),pg=Math.round(gp);
+  let t='Блэкаут: '+pb+'% энергии, газ: '+pg+'% выработки. Цена: '+cost+' из '+BUD+'. ';
+  if(st)t+=st<3?'Можно дешевле: попробуйте убрать самую дорогую меру.':'Очень экономный и чистый набор!';
+  else{
+    const msgs=[];
+    if(bad)msgs.push('света не хватает (нужно блэкаут ≤ '+GOAL_B+'%): вечерний пик закрывают газ и батареи, а ночью нет солнца');
+    if(dirty)msgs.push('газа слишком много (нужно ≤ '+GOAL_G+'%): добавьте солнце, ветер или сбережение');
+    if(dear)msgs.push('меры дороже бюджета: какую можно ослабить?');
+    t+=msgs.join('; ')+'.';
+  }
+  if(!dear&&!st&&(bo-GOAL_B<=1.2||gp-GOAL_G<=4))t+=' Погода случайная: если было близко, запустите ещё раз.';
+  $('out').innerHTML='<span class="'+(st?'ok':'no')+'">'+(st?'✓ Получилось! '+star:'✗ Не получилось')+'</span> ';
+  $('out').appendChild(document.createTextNode(t));$('out').className='';
+  const r=$('log').tBodies[0].insertRow(0);
+  [++runs,'солнце '+P.sol+', ветер '+P.win+', газ '+P.gas+', бат. '+P.bat+', сбер. '+P.sav,pb+'%',pg+'%',cost,st?star:'✗'].forEach(x=>r.insertCell().textContent=x);
+  if($('log').tBodies[0].rows.length>6)$('log').tBodies[0].deleteRow(6);
+}
+function loop(){if(window.__act!=='pow'){requestAnimationFrame(loop);return}
+  if(run){
+    sub++;
+    if(sub>=FPH){sub=0;if(hr<HRS){const r=hour();drawAll(r);if(hr>=HRS)finish()}}
+    else{const r=hist.length?hist[hist.length-1]:null;drawCity(r)}
+  }
+  requestAnimationFrame(loop);
+}
+$('go').onclick=reset;
+upd();reset();loop();
+
+})();
+
+(function(){
+var apps=['epi','fire','pow'];
+function show(a,keep){
+  if(apps.indexOf(a)<0)a='epi';
+  apps.forEach(function(x){
+    document.getElementById('app_'+x).hidden=(x!==a);
+    document.getElementById('tab_'+x).setAttribute('aria-selected',x===a?'true':'false');
+  });
+  window.__act=a;
+  var n={epi:'Эпидемия',fire:'Лесной пожар',pow:'Энергосистема'};
+  document.title=n[a]+': компьютерные модели';
+  try{localStorage.setItem('model',a)}catch(e){}
+  if(!keep)window.scrollTo(0,0);
+}
+document.querySelectorAll('.tabs button').forEach(function(b){
+  b.addEventListener('click',function(){var a=b.dataset.app;try{history.replaceState(null,'','#'+a)}catch(e){}show(a)});
+});
+addEventListener('hashchange',function(){show(location.hash.slice(1))});
+var s='';try{s=localStorage.getItem('model')||''}catch(e){}
+show(location.hash.slice(1)||s,true);
+})();
+
+</script></body></html>
